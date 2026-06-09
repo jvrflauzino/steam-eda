@@ -1,0 +1,82 @@
+---
+title: "Steam EDA"
+---
+
+## #Carregamento dos pacotes
+
+tidyverse: fazer a parte da limpeza e exploracao dos dados
+
+ggplot2: vizualizacao das features
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+```
+
+leitura do dataset originial(contem NaN, precisam ser tratados)
+
+```{r}
+df_steam <- read.csv("data.csv")
+
+```
+
+```{r}
+head(df_steam)
+tail(df_steam)
+```
+
+Renomeacao das variaveis do dataset para facilitar utilizacao das mesmas
+
+```{r}
+names(df_steam)
+names(df_steam) <- c("nome", "val", "win", "mac", "linux", "score", "idiomas", "cat", "playtime", "cusers")
+```
+
+Como a ideia tende a identificar como o playtime eh afetado, filtrar justamente se ele n eh zerado
+
+```{r}
+df_steam <- df_steam %>% filter(score != 0 & playtime !=0)
+df_steam
+```
+
+Muitas categorias, entao vamos filtrar pelas mais importantes para analise
+
+```{r}
+df_steam <- df_steam %>% filter(str_detect(cat, "Single-player")|
+                                  str_detect(cat, "Multi-player"))
+
+df_steam
+```
+
+```{r}
+df_steam <- df_steam %>%
+  mutate(tipo = ifelse(val == 0, "Gratuito", "Pago"))
+```
+
+```{r}
+idiomas_freq <- df_steam %>%
+  separate_rows(idiomas, sep = ",") %>%
+  mutate(idiomas = str_trim(idiomas)) %>%
+  mutate(idiomas = str_remove_all(idiomas, "\\[|\\]|'")) %>%
+  count(idiomas, sort = TRUE)
+
+idiomas_freq %>%
+  slice_max(n, n = 15) %>%
+  ggplot(aes(x = reorder(idiomas, n), y = n)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "15 idiomas mais presentes nos jogos da Steam",
+    x = "Idioma",
+    y = "Quantidade de jogos"
+  )
+```
+
+```{r}
+df_steam$num_idiomas <- sapply(
+  strsplit(df_steam$idiomas, ","),
+  length
+)
+
+df_steam
+```

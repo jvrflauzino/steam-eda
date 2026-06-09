@@ -1,0 +1,2 @@
+"0","df_steam <- df_steam %>%"
+"0","  mutate(tipo = ifelse(val == 0, ""Gratuito"", ""Pago""))"
