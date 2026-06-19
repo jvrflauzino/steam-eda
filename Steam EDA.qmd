@@ -37,6 +37,24 @@ Como a ideia tende a identificar como o playtime eh afetado, filtrar justamente 
 ```{r}
 df_steam <- df_steam %>% filter(score != 0 & playtime !=0)
 df_steam
+
+cat_freq <- df_steam %>%
+  separate_rows(cat, sep = ",") %>%
+  mutate(cat = str_trim(cat)) %>%
+  mutate(cat = str_remove_all(cat, "\\[|\\]|'")) %>%
+  count(cat, sort = TRUE)
+
+cat_freq %>%
+  slice_max(n, n = 15) %>%
+  ggplot(aes(x = reorder(cat, n), y = n)) +
+  geom_col() +
+  theme_bw() +
+  coord_flip() +
+  labs(
+    title = "15 generos mais presentes nos jogos da Steam",
+    x = "Categoria",
+    y = "Quantidade de jogos"
+  )
 ```
 
 Muitas categorias, entao vamos filtrar pelas mais importantes para analise
@@ -64,6 +82,7 @@ idiomas_freq %>%
   slice_max(n, n = 15) %>%
   ggplot(aes(x = reorder(idiomas, n), y = n)) +
   geom_col() +
+  theme_bw() +
   coord_flip() +
   labs(
     title = "15 idiomas mais presentes nos jogos da Steam",
@@ -80,3 +99,20 @@ df_steam$num_idiomas <- sapply(
 
 df_steam
 ```
+Jogos recentes tem mais jogadores ativos
+Analisar data de epoca, e ver se o vicio aumenta com o tempo ou nao(epoca x c_users)
+avg playtime/c_users
+o q faz o playtime ser maior, dado os generos, precos e data
+
+
+
+Expliucar dados
+Falar das variaveis
+Explicar ETL
+```{r}
+plot(density(df_steam$val, na.rm = TRUE), 
+     main = "Distribuição dos Preços",
+     xlab = "Preço", 
+     ylab = "Densidade")
+```
+
